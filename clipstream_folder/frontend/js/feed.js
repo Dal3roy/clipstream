@@ -17,6 +17,28 @@ const state = {
   captionsOn: false
 };
 
+let pollTimer = null;
+
+function startPolling() {
+  if (pollTimer) return;
+  pollTimer = setInterval(async () => {
+    console.log('Poll...');
+    try {
+      const fresh = await getVideos(); // use the function that fetches /api/videos in api.js
+      state.videos = fresh;
+      renderVideo(); // keeps the current video
+      if (!fresh.some(v => v.status === 'processing')) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    } catch (err) {
+      console.error('Poll failed', err)// ignore and try again on the next tick
+    }
+  }, 5000);
+}
+
+
+
 // ---------- rendering ----------
 
 function avatarHtml(person, sizeClass = '') {
@@ -30,6 +52,27 @@ function renderVideo() {
 
   // Player
   el('player').style.background = video.tone;
+  const player = el('player');
+  let videoEl = player.querySelector('video.player-video');
+  if (video.playbackUrl) {
+    if (!videoEl) {
+      videoEl = document.createElement('video');
+      videoEl.className = 'player-video';
+      videoEl.controls = true;
+      videoEl.playsInline = true;
+      player.prepend(videoEl);
+    }
+    const key = video.playbackUrl.split('?')[0];
+    if (videoEl.dataset.key !== key) {
+      videoEl.src = video.playbackUrl;
+      videoEl.dataset.key = key;
+    }
+  } else if (videoEl) {
+    videoEl.remove();
+  }
+  const centre = player.querySelector('.player-centre');
+  if (centre) centre.hidden = Boolean(video.playbackUrl);
+
   el('player-title').textContent = video.title;
   el('player-sound').textContent = video.sound;
   el('player-note').textContent = video.status === 'ready' ? 'Video' : 'Processing';
@@ -200,6 +243,9 @@ async function init() {
     return;
   }
   await loadCurrent();
+  if (state.videos.some(v => v.status === 'processing')) {
+    startPolling();
+  }
 }
 
 init();

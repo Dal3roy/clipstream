@@ -29,6 +29,15 @@ MOCK_TRANSCRIPT = ["Mock transcript: real captions come from Azure AI Speech in 
 # The frontend's dev server. Add your Azure Static Web Apps address here when you deploy.
 ALLOWED_ORIGINS = ["http://localhost:8000", "http://127.0.0.1:8000"]
 
+from app.blob import read_url
+
+def with_playback(video, settings):
+    if video.get("status") == "ready" and settings.use_blob and video.get("renditions"):
+        container, _, blob_name = video["renditions"][0].partition("/")
+        video = {**video, "playbackUrl": read_url(
+            settings.storage_account, settings.storage_key, container, blob_name)}
+    return video
+
 
 def build_store(settings: Settings):
     if settings.use_cosmos:
@@ -97,11 +106,11 @@ def create_app(store=None, settings: Settings | None = None) -> FastAPI:
 
     @app.get("/api/videos")
     def list_videos():
-        return store.list_videos()
+        return [with_playback(v, settings) for v in store.list_videos()]
 
     @app.get("/api/videos/{video_id}")
     def get_video(video_id: str):
-        return require_video(video_id)
+        return with_playback(require_video(video_id), settings)
 
     @app.post("/api/videos/upload-url", status_code=201)
     def create_upload(body: UploadIn, request: Request, user: dict = Depends(current_user)):

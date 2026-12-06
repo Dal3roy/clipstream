@@ -32,3 +32,16 @@ def upload_url(account: str, key: str, container: str, blob_name: str) -> str:
         expiry=expiry,
     )
     return f"https://{account}.blob.core.windows.net/{container}/{blob_name}?{token}"
+
+from azure.storage.blob import generate_blob_sas, BlobSasPermissions
+
+def read_url(account, key, container, blob_name):
+    sas = generate_blob_sas(
+        account_name=account,
+        container_name=container,
+        blob_name=blob_name,
+        account_key=key,
+        permission=BlobSasPermissions(read=True),
+        expiry=datetime.now(timezone.utc) + timedelta(hours=1),
+    )
+    return f"https://{account}.blob.core.windows.net/{container}/{blob_name}?{sas}"

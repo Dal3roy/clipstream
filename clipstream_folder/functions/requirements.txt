@@ -1,0 +1,5 @@
+azure-functions>=1.18
+azure-cosmos>=4.7
+azure-storage-blob>=12.19
+imageio-ffmpeg>=0.5
+requests>=2.31

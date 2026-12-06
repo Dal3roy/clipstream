@@ -4,3 +4,4 @@ pydantic>=2.6
 azure-cosmos>=4.7
 azure-storage-blob>=12.19
 python-dotenv>=1.0
+gunicorn>=22.0
