@@ -3,5 +3,5 @@
 // useMock: false -> calls the real API at apiBase (set this once the backend is deployed)
 export const CONFIG = {
   useMock: false,
-  apiBase: 'http://localhost:8001/api'
+  apiBase: 'https://clipstream-czcefxdphjh3fkcv.swedencentral-01.azurewebsites.net/api'
 };
