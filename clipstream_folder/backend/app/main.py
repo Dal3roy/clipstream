@@ -27,7 +27,12 @@ PROCESSING_SECONDS = 4
 MOCK_TRANSCRIPT = ["Mock transcript: real captions come from Azure AI Speech in step 5."]
 
 # The frontend's dev server. Add your Azure Static Web Apps address here when you deploy.
-ALLOWED_ORIGINS = ["http://localhost:8000", "http://127.0.0.1:8000"]
+# The frontend's dev server and the live Static Web App.
+ALLOWED_ORIGINS = [
+    "http://localhost:8000",
+    "http://127.0.0.1:8000",
+    "https://clipstream-web-h9cjenfyh8dve8aw.swedencentral-01.azurewebsites.net",
+]
 
 from app.blob import read_url
 
@@ -58,11 +63,7 @@ def create_app(store=None, settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="Clipstream API", version="0.5.0")
     app.add_middleware(
         CORSMiddleware,
-        ALLOWED_ORIGINS = [
-            "http://localhost:8000",
-            "http://127.0.0.1:8000",
-            "https://clipstream-web-h9cjenfyh8dve8aw.swedencentral-01.azurewebsites.net",
-        ],
+        allow_origins=ALLOWED_ORIGINS,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
