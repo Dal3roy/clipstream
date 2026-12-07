@@ -321,6 +321,15 @@ a:hover { color: var(--accent-hover); }
   justify-content: flex-end;
 }
 
+.player-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+
 .player-centre {
   position: absolute;
   inset: 0;
