@@ -58,7 +58,11 @@ def create_app(store=None, settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="Clipstream API", version="0.5.0")
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=ALLOWED_ORIGINS,
+        ALLOWED_ORIGINS = [
+            "http://localhost:8000",
+            "http://127.0.0.1:8000",
+            "https://clipstream-web-h9cjenfyh8dve8aw.swedencentral-01.azurewebsites.net",
+        ],
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
